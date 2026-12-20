@@ -311,6 +311,7 @@ protected:
         auto req = web::WebRequest();
         req.header("Content-Type", "application/json");
         req.bodyJSON(payload);
+std::string apiUrl = fmt::format("https://github.com{}/contents/{}", repo, path);
 
         m_task.spawn(req.post(webhook), [this](web::WebResponse res) {
             m_status->setString(res.ok() ? "Suggestion sent! Thank you!" : "Failed to send.");
