@@ -1,0 +1,37 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "tonpseudo.ai-layout-generator",
+	"name": "AI Layout Generator",
+	"version": "v1.0.0",
+	"developer": "TonPseudo",
+	"description": "Generates multi-gamemode Geometry Dash layouts using an external LLM API.",
+	"dependencies": {
+		"geode.node-ids": ">=v1.20.0"
+	},
+	"settings": {
+		"api-url": {
+			"type": "string",
+			"name": "API Endpoint URL",
+			"description": "OpenAI-compatible chat completions endpoint (OpenRouter, Groq, OpenAI, etc.)",
+			"default": "https://openrouter.ai"
+		},
+		"api-key": {
+			"type": "string",
+			"name": "API Key",
+			"description": "Your free or paid API key (e.g. sk-or-...)",
+			"default": ""
+		},
+		"model": {
+			"type": "string",
+			"name": "AI Model ID",
+			"description": "Model name to use for generating GD object strings",
+			"default": "qwen/qwen-2.5-coder-32b-instruct:free"
+		}
+	}
+}
