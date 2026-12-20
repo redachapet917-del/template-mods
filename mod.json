@@ -1,37 +1,37 @@
 {
-	"geode": "6.1.0",
+	"geode": "5.0.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "tonpseudo.ai-layout-generator",
-	"name": "AI Layout Generator",
+	"id": "rateworthy.ai-layout-generator",
+	"name": "Rateworthy Layout Generator",
 	"version": "v1.0.0",
-	"developer": "TonPseudo",
-	"description": "Generates multi-gamemode Geometry Dash layouts using an external LLM API.",
+	"developer": "DaNikeKing999",
+	"description": "Generates playable Geometry Dash layouts using Google Gemini or OpenAI-compatible APIs.",
 	"dependencies": {
-		"geode.node-ids": ">=v1.20.0"
+		"geode.node-ids": ">=v1.23.3"
 	},
 	"settings": {
 		"api-url": {
 			"type": "string",
 			"name": "API Endpoint URL",
-			"description": "OpenAI-compatible chat completions endpoint (OpenRouter, Groq, OpenAI, etc.)",
-			"default": "https://openrouter.ai"
+			"description": "Google Gemini OpenAI-compatible URL, OpenRouter, or Groq URL",
+			"default": "https://googleapis.com"
 		},
 		"api-key": {
 			"type": "string",
 			"name": "API Key",
-			"description": "Your free or paid API key (e.g. sk-or-...)",
+			"description": "Your free API key from Google AI Studio (https://google.com)",
 			"default": ""
 		},
-		"model": {
+		"model-name": {
 			"type": "string",
-			"name": "AI Model ID",
-			"description": "Model name to use for generating GD object strings",
-			"default": "qwen/qwen-2.5-coder-32b-instruct:free"
+			"name": "AI Model",
+			"description": "Gemini model name (e.g. gemini-2.5-flash)",
+			"default": "gemini-2.5-flash"
 		}
 	}
 }
