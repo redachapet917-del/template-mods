@@ -6,10 +6,10 @@
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "rateworthy.ai-layout-generator",
-	"name": "Rateworthy Layout Generator",
+	"id": "yourname.ai-layout-generator",
+	"name": "AI Layout Generator",
 	"version": "v1.0.0",
-	"developer": "DaNikeKing999",
+	"developer": "You",
 	"description": "Generates playable Geometry Dash layouts using Google Gemini or OpenAI-compatible APIs.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
@@ -32,6 +32,24 @@
 			"name": "AI Model",
 			"description": "Gemini model name (e.g. gemini-2.5-flash)",
 			"default": "gemini-2.5-flash"
+		},
+		"admin-token": {
+			"type": "string",
+			"name": "Admin GitHub Token",
+			"description": "Personal Access Token (repo scope) - ONLY set this on your own device!",
+			"default": ""
+		},
+		"github-repo": {
+			"type": "string",
+			"name": "GitHub Repository",
+			"description": "Format: username/repo-name",
+			"default": "redachapet917-del/template-mods"
+		},
+		"suggestion-webhook": {
+			"type": "string",
+			"name": "Suggestion Endpoint URL",
+			"description": "Discord Webhook URL or backend relay for player suggestions",
+			"default": ""
 		}
 	}
 }
