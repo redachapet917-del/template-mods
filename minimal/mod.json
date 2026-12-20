@@ -10,31 +10,46 @@
 	"name": "AI Layout Generator",
 	"version": "v1.0.0",
 	"developer": "You",
-	"description": "Generates playable Geometry Dash layouts using an external AI API.",
+	"description": "Generates playable Geometry Dash layouts using Google Gemini or OpenAI-compatible APIs.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	},
 	"settings": {
-				"api-url": {
+		"api-url": {
 			"type": "string",
 			"name": "API Endpoint URL",
-			"description": "Google Gemini OpenAI-compatible URL",
+			"description": "Google Gemini OpenAI-compatible URL, OpenRouter, or Groq URL",
 			"default": "https://googleapis.com/v1beta/openai/chat/completions"
-		},
-
-
 		},
 		"api-key": {
 			"type": "string",
 			"name": "API Key",
-			"description": "Your free API key from OpenRouter, Groq, or Google AI Studio",
+			"description": "Your free API key from Google AI Studio (https://google.com)",
 			"default": ""
 		},
 		"model-name": {
 			"type": "string",
 			"name": "AI Model",
-			"description": "Model ID to use for layout generation",
-			"default": "google/gemini-2.5-flash"
+			"description": "Gemini model name (e.g. gemini-2.5-flash)",
+			"default": "gemini-2.5-flash"
+		},
+		"admin-token": {
+			"type": "string",
+			"name": "Admin GitHub Token",
+			"description": "Personal Access Token (repo scope) - ONLY set this on your own device!",
+			"default": ""
+		},
+		"github-repo": {
+			"type": "string",
+			"name": "GitHub Repository",
+			"description": "Format: username/repo-name",
+			"default": "redachapet917-del/template-mods"
+		},
+		"suggestion-webhook": {
+			"type": "string",
+			"name": "Suggestion Endpoint URL",
+			"description": "Discord Webhook URL or backend relay for player suggestions",
+			"default": ""
 		}
 	}
 }
