@@ -1,17 +1,37 @@
 {
-	"geode": "{{ geode }}",
+	"geode": "5.0.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "{{ id }}",
-	"name": "{{ name }}",
-	"version": "{{ version }}",
-	"developer": "{{ developer }}",
-	"description": "{{ description }}",
+	"id": "yourname.ai-layout-generator",
+	"name": "AI Layout Generator",
+	"version": "v1.0.0",
+	"developer": "You",
+	"description": "Generates playable Geometry Dash layouts using an external AI API.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
+	},
+	"settings": {
+		"api-url": {
+			"type": "string",
+			"name": "API Endpoint URL",
+			"description": "OpenAI-compatible chat completions URL (e.g., https://groq.com or https://openrouter.ai)",
+			"default": "https://openrouter.ai"
+		},
+		"api-key": {
+			"type": "string",
+			"name": "API Key",
+			"description": "Your free API key from OpenRouter, Groq, or Google AI Studio",
+			"default": ""
+		},
+		"model-name": {
+			"type": "string",
+			"name": "AI Model",
+			"description": "Model ID to use for layout generation",
+			"default": "google/gemini-2.5-flash"
+		}
 	}
 }
