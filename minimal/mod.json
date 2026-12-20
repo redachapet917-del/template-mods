@@ -19,7 +19,8 @@
 			"type": "string",
 			"name": "API Endpoint URL",
 			"description": "OpenAI-compatible chat completions URL (e.g., https://groq.com or https://openrouter.ai)",
-			"default": "https://openrouter.ai"
+			"default": "https://googleapis.com"
+
 		},
 		"api-key": {
 			"type": "string",
