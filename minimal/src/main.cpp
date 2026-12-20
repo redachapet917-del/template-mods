@@ -235,249 +235,210 @@ protected:
                     }
                 }
 
-                auto editor = LevelEditorLayer::get();
-                if (editor && editor->m_editorUI) {
-                    editor->m_editorUI->pasteObjects(objString, false, false);
-                    editor->m_editorUI->deselectAll();
-                    m_statusLabel->setString("Layout spawned in editor!");
-                    m_statusLabel->setColor({100, 255, 120});
-                } else {
-                    m_statusLabel->setString("Error: Editor not active.");
-                    m_statusLabel->setColor({255, 100, 100});
-                }
-            }
-        );
-    }
-
+Utilisez le code avec précaution.
+auto editor = LevelEditorLayer::get();
+if (editor && editor->m_editorUI) {
+editor->m_editorUI->pasteObjects(objString, false, false);
+editor->m_editorUI->deselectAll();
+m_statusLabel->setString("Layout spawned in editor!");
+m_statusLabel->setColor({100, 255, 120});
+} else {
+m_statusLabel->setString("Error: Editor not active.");
+m_statusLabel->setColor({255, 100, 100});
+}
+}
+);
+}
 public:
-    static AILayoutPopup* create() {
-        auto ret = new AILayoutPopup();
-        if (ret->initAnchored(340.f, 235.f)) {
-            ret->autorelease();
-            return ret;
-        }
-        delete ret;
-        return nullptr;
-    }
+static AILayoutPopup* create() {
+auto ret = new AILayoutPopup();
+if (ret->initAnchored(340.f, 235.f)) {
+ret->autorelease();
+return ret;
+}
+delete ret;
+return nullptr;
+}
 };
-
 // ==========================================
 // 2. PLAYER SUGGESTION POPUP (MAIN MENU)
 // ==========================================
 class SuggestionPopup : public geode::Popup<> {
 protected:
-    TextInput* m_input = nullptr;
-    CCLabelBMFont* m_status = nullptr;
-    async::TaskHolder<web::WebResponse> m_task;
-
-    bool setup() override {
-        this->setTitle("Suggest an Update");
-        auto size = m_mainLayer->getContentSize();
-
-        m_input = TextInput::create(280.f, "Describe your feature or layout idea...");
-        m_input->setPosition({size.width / 2, size.height / 2 + 15.f});
-        m_mainLayer->addChild(m_input);
-
-        m_status = CCLabelBMFont::create("", "chatFont.fnt");
-        m_status->setScale(0.65f);
-        m_status->setPosition({size.width / 2, 55.f});
-        m_mainLayer->addChild(m_status);
-
-        auto sendSpr = ButtonSprite::create("Send", "goldFont.fnt", "GJ_button_01.png", 0.8f);
-        auto sendBtn = CCMenuItemSpriteExtra::create(sendSpr, this, menu_selector(SuggestionPopup::onSend));
-        sendBtn->setPosition({size.width / 2, 26.f});
-        m_buttonMenu->addChild(sendBtn);
-
-        return true;
-    }
-
-    void onSend(CCObject*) {
-        auto text = m_input->getString();
-        auto webhook = Mod::get()->getSettingValue<std::string>("suggestion-webhook");
-        if (text.empty()) {
-            m_status->setString("Enter a suggestion first!");
-            return;
-        }
-        if (webhook.empty()) {
-            m_status->setString("Suggestion webhook not configured.");
-            return;
-        }
-
-        m_status->setString("Sending...");
-        matjson::Value payload = matjson::makeObject({
-            {"content", fmt::format("**New Mod Suggestion:**\n{}", text)}
-        });
-
-        auto req = web::WebRequest();
-        req.header("Content-Type", "application/json");
-        req.bodyJSON(payload);
-std::string apiUrl = fmt::format("https://github.com{}/contents/{}", repo, path);
-
-        m_task.spawn(req.post(webhook), [this](web::WebResponse res) {
-            m_status->setString(res.ok() ? "Suggestion sent! Thank you!" : "Failed to send.");
-        });
-    }
-
+TextInput* m_input = nullptr;
+CCLabelBMFont* m_status = nullptr;
+async::TaskHolderweb::WebResponse m_task;
+bool setup() override {
+this->setTitle("Suggest an Update");
+auto size = m_mainLayer->getContentSize();
+m_input = TextInput::create(280.f, "Describe your feature or layout idea...");
+m_input->setPosition({size.width / 2, size.height / 2 + 15.f});
+m_mainLayer->addChild(m_input);
+m_status = CCLabelBMFont::create("", "chatFont.fnt");
+m_status->setScale(0.65f);
+m_status->setPosition({size.width / 2, 55.f});
+m_mainLayer->addChild(m_status);
+auto sendSpr = ButtonSprite::create("Send", "goldFont.fnt", "GJ_button_01.png", 0.8f);
+auto sendBtn = CCMenuItemSpriteExtra::create(sendSpr, this, menu_selector(SuggestionPopup::onSend));
+sendBtn->setPosition({size.width / 2, 26.f});
+m_buttonMenu->addChild(sendBtn);
+return true;
+}
+void onSend(CCObject*) {
+auto text = m_input->getString();
+auto webhook = Mod::get()->getSettingValuestd::string("suggestion-webhook");
+if (text.empty()) {
+m_status->setString("Enter a suggestion first!");
+return;
+}
+if (webhook.empty()) {
+m_status->setString("Suggestion webhook not configured.");
+return;
+}
+m_status->setString("Sending...");
+matjson::Value payload = matjson::makeObject({
+{"content", fmt::format("New Mod Suggestion:\n{}", text)}
+});
+auto req = web::WebRequest();
+req.header("Content-Type", "application/json");
+req.bodyJSON(payload);
+m_task.spawn(req.post(webhook), [this](web::WebResponse res) {
+m_status->setString(res.ok() ? "Suggestion sent! Thank you!" : "Failed to send.");
+});
+}
 public:
-    static SuggestionPopup* create() {
-        auto ret = new SuggestionPopup();
-        if (ret->initAnchored(320.f, 180.f)) {
-            ret->autorelease();
-            return ret;
-        }
-        delete ret;
-        return nullptr;
-    }
+static SuggestionPopup* create() {
+auto ret = new SuggestionPopup();
+if (ret->initAnchored(320.f, 180.f)) {
+ret->autorelease();
+return ret;
+}
+delete ret;
+return nullptr;
+}
 };
-
 // ==========================================
 // 3. ADMIN REMOTE CODE PUSH POPUP (MAIN MENU)
 // ==========================================
 class AdminPushPopup : public geode::Popup<> {
 protected:
-    TextInput* m_filePathInput = nullptr;
-    TextInput* m_codeInput = nullptr;
-    CCLabelBMFont* m_status = nullptr;
-    async::TaskHolder<web::WebResponse> m_task;
-
-    bool setup() override {
-        this->setTitle("Admin: Push Code Update");
-        auto size = m_mainLayer->getContentSize();
-
-        m_filePathInput = TextInput::create(300.f, "File path (e.g. minimal/src/main.cpp)");
-        m_filePathInput->setString("minimal/src/main.cpp");
-        m_filePathInput->setPosition({size.width / 2, size.height - 55.f});
-        m_mainLayer->addChild(m_filePathInput);
-
-        m_codeInput = TextInput::create(300.f, "Paste replacement C++ / JSON code...");
-        m_codeInput->setPosition({size.width / 2, size.height / 2 - 5.f});
-        m_mainLayer->addChild(m_codeInput);
-
-        m_status = CCLabelBMFont::create("Commits trigger GitHub Actions auto-build", "chatFont.fnt");
-        m_status->setScale(0.6f);
-        m_status->setPosition({size.width / 2, 52.f});
-        m_mainLayer->addChild(m_status);
-
-        auto pushSpr = ButtonSprite::create("Commit & Build", "goldFont.fnt", "GJ_button_01.png", 0.8f);
-        auto pushBtn = CCMenuItemSpriteExtra::create(pushSpr, this, menu_selector(AdminPushPopup::onPush));
-        pushBtn->setPosition({size.width / 2, 25.f});
-        m_buttonMenu->addChild(pushBtn);
-
-        return true;
-    }
-
-    void onPush(CCObject*) {
-        auto token = Mod::get()->getSettingValue<std::string>("admin-token");
-        auto repo = Mod::get()->getSettingValue<std::string>("github-repo");
-        auto path = m_filePathInput->getString();
-        auto newCode = m_codeInput->getString();
-
-        if (token.empty() || newCode.empty()) {
-            m_status->setString("Missing Admin Token or code!");
-            return;
-        }
-
-        m_status->setString("Fetching file SHA from GitHub...");
-        std::string apiUrl = fmt::format("https://github.com{}/contents/{}", repo, path);
-
-        auto getReq = web::WebRequest();
-        getReq.header("Authorization", fmt::format("Bearer {}", token));
-        getReq.header("User-Agent", "Geode-AI-Layout-Mod");
-
-        m_task.spawn(getReq.get(apiUrl), [this, apiUrl, token, newCode](web::WebResponse res) {
-            if (!res.ok()) {
-                m_status->setString("Failed to fetch file SHA.");
-                return;
-            }
-            auto sha = res.json().unwrap()["sha"].asString().unwrapOr("");
-            std::string encoded = geode::utils::base64::encode(newCode);
-
-            matjson::Value putBody = matjson::makeObject({
-                {"message", "Admin in-game live code update"},
-                {"content", encoded},
-                {"sha", sha}
-            });
-
-            auto putReq = web::WebRequest();
-            putReq.header("Authorization", fmt::format("Bearer {}", token));
-            putReq.header("User-Agent", "Geode-AI-Layout-Mod");
-            putReq.header("Content-Type", "application/json");
-            putReq.bodyJSON(putBody);
-
-            m_status->setString("Pushing commit to GitHub...");
-            m_task.spawn(putReq.put(apiUrl), [this](web::WebResponse putRes) {
-                m_status->setString(putRes.ok() ? "Pushed! GitHub Actions compiling..." : "Commit failed!");
-            });
-        });
-    }
-
+TextInput* m_filePathInput = nullptr;
+TextInput* m_codeInput = nullptr;
+CCLabelBMFont* m_status = nullptr;
+async::TaskHolderweb::WebResponse m_task;
+bool setup() override {
+this->setTitle("Admin: Push Code Update");
+auto size = m_mainLayer->getContentSize();
+m_filePathInput = TextInput::create(300.f, "File path (e.g. minimal/src/main.cpp)");
+m_filePathInput->setString("minimal/src/main.cpp");
+m_filePathInput->setPosition({size.width / 2, size.height - 55.f});
+m_mainLayer->addChild(m_filePathInput);
+m_codeInput = TextInput::create(300.f, "Paste replacement C++ / JSON code...");
+m_codeInput->setPosition({size.width / 2, size.height / 2 - 5.f});
+m_mainLayer->addChild(m_codeInput);
+m_status = CCLabelBMFont::create("Commits trigger GitHub Actions auto-build", "chatFont.fnt");
+m_status->setScale(0.6f);
+m_status->setPosition({size.width / 2, 52.f});
+m_mainLayer->addChild(m_status);
+auto pushSpr = ButtonSprite::create("Commit & Build", "goldFont.fnt", "GJ_button_01.png", 0.8f);
+auto pushBtn = CCMenuItemSpriteExtra::create(pushSpr, this, menu_selector(AdminPushPopup::onPush));
+pushBtn->setPosition({size.width / 2, 25.f});
+m_buttonMenu->addChild(pushBtn);
+return true;
+}
+void onPush(CCObject*) {
+auto token = Mod::get()->getSettingValuestd::string("admin-token");
+auto repo = Mod::get()->getSettingValuestd::string("github-repo");
+auto path = m_filePathInput->getString();
+auto newCode = m_codeInput->getString();
+if (token.empty() || newCode.empty()) {
+m_status->setString("Missing Admin Token or code!");
+return;
+}
+m_status->setString("Fetching file SHA from GitHub...");
+std::string apiUrl = fmt::format("github.com{}/contents/{}", repo, path);
+auto getReq = web::WebRequest();
+getReq.header("Authorization", fmt::format("Bearer {}", token));
+getReq.header("User-Agent", "Geode-AI-Layout-Mod");
+m_task.spawn(getReq.get(apiUrl), [this, apiUrl, token, newCode](web::WebResponse res) {
+if (!res.ok()) {
+m_status->setString("Failed to fetch file SHA.");
+return;
+}
+auto sha = res.json().unwrap()["sha"].asString().unwrapOr("");
+std::string encoded = geode::utils::base64::encode(newCode);
+matjson::Value putBody = matjson::makeObject({
+{"message", "Admin in-game live code update"},
+{"content", encoded},
+{"sha", sha}
+});
+auto putReq = web::WebRequest();
+putReq.header("Authorization", fmt::format("Bearer {}", token));
+putReq.header("User-Agent", "Geode-AI-Layout-Mod");
+putReq.header("Content-Type", "application/json");
+putReq.bodyJSON(putBody);
+m_status->setString("Pushing commit to GitHub...");
+m_task.spawn(putReq.put(apiUrl), [this](web::WebResponse putRes) {
+m_status->setString(putRes.ok() ? "Pushed! GitHub Actions compiling..." : "Commit failed!");
+});
+});
+}
 public:
-    static AdminPushPopup* create() {
-        auto ret = new AdminPushPopup();
-        if (ret->initAnchored(350.f, 220.f)) {
-            ret->autorelease();
-            return ret;
-        }
-        delete ret;
-        return nullptr;
-    }
+static AdminPushPopup* create() {
+auto ret = new AdminPushPopup();
+if (ret->initAnchored(350.f, 220.f)) {
+ret->autorelease();
+return ret;
+}
+delete ret;
+return nullptr;
+}
 };
-
 // ==========================================
 // 4. HOOKS (EDITOR & MAIN MENU)
 // ==========================================
 class $modify(MyEditorUI, EditorUI) {
-    bool init(LevelEditorLayer* editorLayer) {
-        if (!EditorUI::init(editorLayer)) return false;
-
-        auto btnSpr = ButtonSprite::create("AI", "goldFont.fnt", "GJ_button_04.png", 0.65f);
-        auto aiBtn = CCMenuItemSpriteExtra::create(
-            btnSpr,
-            this,
-            menu_selector(MyEditorUI::onOpenAILayoutPopup)
-        );
-        aiBtn->setID("ai-layout-generator-btn"_spr);
-
-        if (auto menu = this->getChildByID("editor-buttons-menu")) {
-            menu->addChild(aiBtn);
-            menu->updateLayout();
-        } else {
-            auto winSize = CCDirector::sharedDirector()->getWinSize();
-            auto fallbackMenu = CCMenu::create();
-            fallbackMenu->setPosition({winSize.width - 45.f, winSize.height - 95.f});
-            fallbackMenu->addChild(aiBtn);
-            this->addChild(fallbackMenu);
-        }
-
-        return true;
-    }
-
-    void onOpenAILayoutPopup(CCObject*) {
-        AILayoutPopup::create()->show();
-    }
+bool init(LevelEditorLayer* editorLayer) {
+if (!EditorUI::init(editorLayer)) return false;
+auto winSize = CCDirector::sharedDirector()->getWinSize();
+auto menu = CCMenu::create();
+menu->setPosition({winSize.width - 35.f, winSize.height / 2 + 40.f});
+menu->setID("ai-layout-menu"_spr);
+auto btnSpr = ButtonSprite::create("AI", "goldFont.fnt", "GJ_button_04.png", 0.7f);
+auto aiBtn = CCMenuItemSpriteExtra::create(
+btnSpr,
+this,
+menu_selector(MyEditorUI::onOpenAILayoutPopup)
+);
+aiBtn->setID("ai-layout-generator-btn"_spr);
+menu->addChild(aiBtn);
+this->addChild(menu, 100);
+return true;
+}
+void onOpenAILayoutPopup(CCObject*) {
+AILayoutPopup::create()->show();
+}
 };
-
 class $modify(MyMenuLayer, MenuLayer) {
-    bool init() {
-        if (!MenuLayer::init()) return false;
-
-        if (auto menu = this->getChildByID("bottom-menu")) {
-            auto suggestSpr = ButtonSprite::create("Suggest", "goldFont.fnt", "GJ_button_05.png", 0.55f);
-            auto suggestBtn = CCMenuItemSpriteExtra::create(suggestSpr, this, menu_selector(MyMenuLayer::onSuggest));
-            suggestBtn->setID("suggest-btn"_spr);
-            menu->addChild(suggestBtn);
-
-            if (!Mod::get()->getSettingValue<std::string>("admin-token").empty()) {
-                auto adminSpr = ButtonSprite::create("Admin", "goldFont.fnt", "GJ_button_06.png", 0.55f);
-                auto adminBtn = CCMenuItemSpriteExtra::create(adminSpr, this, menu_selector(MyMenuLayer::onAdmin));
-                adminBtn->setID("admin-btn"_spr);
-                menu->addChild(adminBtn);
-            }
-            menu->updateLayout();
-        }
-        return true;
-    }
-
-    void onSuggest(CCObject*) { SuggestionPopup::create()->show(); }
-    void onAdmin(CCObject*) { AdminPushPopup::create()->show(); }
+bool init() {
+if (!MenuLayer::init()) return false;
+auto winSize = CCDirector::sharedDirector()->getWinSize();
+auto menu = CCMenu::create();
+menu->setPosition({45.f, winSize.height / 2});
+menu->setID("ai-mod-main-menu"_spr);
+auto suggestSpr = ButtonSprite::create("Suggest", "goldFont.fnt", "GJ_button_05.png", 0.55f);
+auto suggestBtn = CCMenuItemSpriteExtra::create(suggestSpr, this, menu_selector(MyMenuLayer::onSuggest));
+suggestBtn->setPosition({0.f, 20.f});
+menu->addChild(suggestBtn);
+if (!Mod::get()->getSettingValuestd::string("admin-token").empty()) {
+auto adminSpr = ButtonSprite::create("Admin", "goldFont.fnt", "GJ_button_06.png", 0.55f);
+auto adminBtn = CCMenuItemSpriteExtra::create(adminSpr, this, menu_selector(MyMenuLayer::onAdmin));
+adminBtn->setPosition({0.f, -20.f});
+menu->addChild(adminBtn);
+}
+this->addChild(menu, 100);
+return true;
+}
+void onSuggest(CCObject*) { SuggestionPopup::create()->show(); }
+void onAdmin(CCObject*) { AdminPushPopup::create()->show(); }
 };
