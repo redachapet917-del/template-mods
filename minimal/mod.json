@@ -15,11 +15,13 @@
 		"geode.node-ids": ">=v1.23.3"
 	},
 	"settings": {
-		"api-url": {
+				"api-url": {
 			"type": "string",
 			"name": "API Endpoint URL",
-			"description": "OpenAI-compatible chat completions URL (e.g., https://groq.com or https://openrouter.ai)",
+			"description": "Google Gemini OpenAI-compatible URL",
 			"default": "https://googleapis.com"
+		},
+
 
 		},
 		"api-key": {
