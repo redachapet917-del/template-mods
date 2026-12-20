@@ -19,7 +19,7 @@
 			"type": "string",
 			"name": "API Endpoint URL",
 			"description": "Google Gemini OpenAI-compatible URL, OpenRouter, or Groq URL",
-			"default": "https://googleapis.com"
+			"default": "https://googleapis.com/v1beta/openai/chat/completions"
 		},
 		"api-key": {
 			"type": "string",
