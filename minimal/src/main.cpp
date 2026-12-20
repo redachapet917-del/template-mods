@@ -232,3 +232,58 @@ protected:
                 }
 
                 auto editor = LevelEditorLayer::get();
+                if (editor && editor->m_editorUI) {
+                    editor->m_editorUI->pasteObjects(objString, false, false);
+                    editor->m_editorUI->deselectAll();
+                    m_statusLabel->setString("Layout spawned in editor!");
+                    m_statusLabel->setColor({100, 255, 120});
+                } else {
+                    m_statusLabel->setString("Error: Editor not active.");
+                    m_statusLabel->setColor({255, 100, 100});
+                }
+            }
+        );
+    }
+
+public:
+    static AILayoutPopup* create() {
+        auto ret = new AILayoutPopup();
+        if (ret->initAnchored(340.f, 235.f)) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+};
+
+class $modify(MyEditorUI, EditorUI) {
+    bool init(LevelEditorLayer* editorLayer) {
+        if (!EditorUI::init(editorLayer)) return false;
+
+        auto btnSpr = ButtonSprite::create("AI", "goldFont.fnt", "GJ_button_04.png", 0.65f);
+        auto aiBtn = CCMenuItemSpriteExtra::create(
+            btnSpr,
+            this,
+            menu_selector(MyEditorUI::onOpenAILayoutPopup)
+        );
+        aiBtn->setID("ai-layout-generator-btn"_spr);
+
+        if (auto menu = this->getChildByID("editor-buttons-menu")) {
+            menu->addChild(aiBtn);
+            menu->updateLayout();
+        } else {
+            auto winSize = CCDirector::sharedDirector()->getWinSize();
+            auto fallbackMenu = CCMenu::create();
+            fallbackMenu->setPosition({winSize.width - 45.f, winSize.height - 95.f});
+            fallbackMenu->addChild(aiBtn);
+            this->addChild(fallbackMenu);
+        }
+
+        return true;
+    }
+
+    void onOpenAILayoutPopup(CCObject*) {
+        AILayoutPopup::create()->show();
+    }
+};
