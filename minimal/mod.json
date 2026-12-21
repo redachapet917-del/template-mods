@@ -18,13 +18,13 @@
 		"api-url": {
 			"type": "string",
 			"name": "API Endpoint URL",
-			"description": "Google Gemini OpenAI-compatible URL, OpenRouter, or Groq URL",
-			"default": "https://googleapis.com/v1beta/openai/chat/completions"
+			"description": "OpenAI-compatible chat completions URL (Gemini, OpenRouter, Groq, etc.)",
+			"default": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 		},
 		"api-key": {
 			"type": "string",
 			"name": "API Key",
-			"description": "Your free API key from Google AI Studio (https://google.com)",
+			"description": "API key for your selected provider. Keep it private.",
 			"default": ""
 		},
 		"model-name": {

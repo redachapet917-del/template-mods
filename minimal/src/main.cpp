@@ -235,19 +235,47 @@ protected:
                     }
                 }
 
-Utilisez le code avec précaution.
-auto editor = LevelEditorLayer::get();
-if (editor && editor->m_editorUI) {
-editor->m_editorUI->pasteObjects(objString, false, false);
-editor->m_editorUI->deselectAll();
-m_statusLabel->setString("Layout spawned in editor!");
-m_statusLabel->setColor({100, 255, 120});
-} else {
-m_statusLabel->setString("Error: Editor not active.");
-m_statusLabel->setColor({255, 100, 100});
-}
-}
-);
+                // Strip optional Markdown fences and a language tag before pasting.
+                auto firstFence = objString.find("```");
+                if (firstFence != std::string::npos) {
+                    auto lineEnd = objString.find('\n', firstFence);
+                    if (lineEnd != std::string::npos) {
+                        objString.erase(firstFence, lineEnd - firstFence + 1);
+                    } else {
+                        objString.erase(firstFence, 3);
+                    }
+                    auto endFence = objString.rfind("```");
+                    if (endFence != std::string::npos) objString.erase(endFence);
+                }
+
+                // Trim whitespace returned by the model.
+                auto first = objString.find_first_not_of(" \t\r\n");
+                auto last = objString.find_last_not_of(" \t\r\n");
+                if (first == std::string::npos || last == std::string::npos) {
+                    m_statusLabel->setString("AI returned an empty layout.");
+                    m_statusLabel->setColor({255, 100, 100});
+                    return;
+                }
+                objString = objString.substr(first, last - first + 1);
+
+                if (objString.find("1,") == std::string::npos) {
+                    m_statusLabel->setString("AI response is not a valid object string.");
+                    m_statusLabel->setColor({255, 100, 100});
+                    return;
+                }
+
+                auto editor = LevelEditorLayer::get();
+                if (editor && editor->m_editorUI) {
+                    editor->m_editorUI->pasteObjects(objString, false, false);
+                    editor->m_editorUI->deselectAll();
+                    m_statusLabel->setString("Layout spawned in editor!");
+                    m_statusLabel->setColor({100, 255, 120});
+                } else {
+                    m_statusLabel->setString("Error: Editor not active.");
+                    m_statusLabel->setColor({255, 100, 100});
+                }
+            }
+        );
 }
 public:
 static AILayoutPopup* create() {
@@ -267,7 +295,7 @@ class SuggestionPopup : public geode::Popup<> {
 protected:
 TextInput* m_input = nullptr;
 CCLabelBMFont* m_status = nullptr;
-async::TaskHolderweb::WebResponse m_task;
+async::TaskHolder<web::WebResponse> m_task;
 bool setup() override {
 this->setTitle("Suggest an Update");
 auto size = m_mainLayer->getContentSize();
@@ -286,7 +314,7 @@ return true;
 }
 void onSend(CCObject*) {
 auto text = m_input->getString();
-auto webhook = Mod::get()->getSettingValuestd::string("suggestion-webhook");
+auto webhook = Mod::get()->getSettingValue<std::string>("suggestion-webhook");
 if (text.empty()) {
 m_status->setString("Enter a suggestion first!");
 return;
@@ -325,7 +353,7 @@ protected:
 TextInput* m_filePathInput = nullptr;
 TextInput* m_codeInput = nullptr;
 CCLabelBMFont* m_status = nullptr;
-async::TaskHolderweb::WebResponse m_task;
+async::TaskHolder<web::WebResponse> m_task;
 bool setup() override {
 this->setTitle("Admin: Push Code Update");
 auto size = m_mainLayer->getContentSize();
@@ -347,8 +375,8 @@ m_buttonMenu->addChild(pushBtn);
 return true;
 }
 void onPush(CCObject*) {
-auto token = Mod::get()->getSettingValuestd::string("admin-token");
-auto repo = Mod::get()->getSettingValuestd::string("github-repo");
+auto token = Mod::get()->getSettingValue<std::string>("admin-token");
+auto repo = Mod::get()->getSettingValue<std::string>("github-repo");
 auto path = m_filePathInput->getString();
 auto newCode = m_codeInput->getString();
 if (token.empty() || newCode.empty()) {
@@ -356,16 +384,27 @@ m_status->setString("Missing Admin Token or code!");
 return;
 }
 m_status->setString("Fetching file SHA from GitHub...");
-std::string apiUrl = fmt::format("github.com{}/contents/{}", repo, path);
+std::string apiUrl = fmt::format("https://api.github.com/repos/{}/contents/{}", repo, path);
 auto getReq = web::WebRequest();
 getReq.header("Authorization", fmt::format("Bearer {}", token));
 getReq.header("User-Agent", "Geode-AI-Layout-Mod");
+getReq.header("Accept", "application/vnd.github+json");
 m_task.spawn(getReq.get(apiUrl), [this, apiUrl, token, newCode](web::WebResponse res) {
 if (!res.ok()) {
-m_status->setString("Failed to fetch file SHA.");
+m_status->setString(fmt::format("GitHub read failed: HTTP {}", res.code()).c_str());
 return;
 }
-auto sha = res.json().unwrap()["sha"].asString().unwrapOr("");
+auto jsonRes = res.json();
+if (!jsonRes) {
+m_status->setString("GitHub returned invalid JSON.");
+return;
+}
+auto shaRes = jsonRes.unwrap()["sha"].asString();
+if (!shaRes || shaRes.unwrap().empty()) {
+m_status->setString("GitHub response did not contain a file SHA.");
+return;
+}
+auto sha = shaRes.unwrap();
 std::string encoded = geode::utils::base64::encode(newCode);
 matjson::Value putBody = matjson::makeObject({
 {"message", "Admin in-game live code update"},
@@ -375,11 +414,13 @@ matjson::Value putBody = matjson::makeObject({
 auto putReq = web::WebRequest();
 putReq.header("Authorization", fmt::format("Bearer {}", token));
 putReq.header("User-Agent", "Geode-AI-Layout-Mod");
+putReq.header("Accept", "application/vnd.github+json");
 putReq.header("Content-Type", "application/json");
 putReq.bodyJSON(putBody);
 m_status->setString("Pushing commit to GitHub...");
 m_task.spawn(putReq.put(apiUrl), [this](web::WebResponse putRes) {
-m_status->setString(putRes.ok() ? "Pushed! GitHub Actions compiling..." : "Commit failed!");
+m_status->setString(putRes.ok() ? "Pushed! GitHub Actions compiling..." :
+fmt::format("GitHub commit failed: HTTP {}", putRes.code()).c_str());
 });
 });
 }
@@ -430,7 +471,7 @@ auto suggestSpr = ButtonSprite::create("Suggest", "goldFont.fnt", "GJ_button_05.
 auto suggestBtn = CCMenuItemSpriteExtra::create(suggestSpr, this, menu_selector(MyMenuLayer::onSuggest));
 suggestBtn->setPosition({0.f, 20.f});
 menu->addChild(suggestBtn);
-if (!Mod::get()->getSettingValuestd::string("admin-token").empty()) {
+if (!Mod::get()->getSettingValue<std::string>("admin-token").empty()) {
 auto adminSpr = ButtonSprite::create("Admin", "goldFont.fnt", "GJ_button_06.png", 0.55f);
 auto adminBtn = CCMenuItemSpriteExtra::create(adminSpr, this, menu_selector(MyMenuLayer::onAdmin));
 adminBtn->setPosition({0.f, -20.f});
