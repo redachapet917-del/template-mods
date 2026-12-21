@@ -388,12 +388,23 @@ std::string apiUrl = fmt::format("https://api.github.com/repos/{}/contents/{}", 
 auto getReq = web::WebRequest();
 getReq.header("Authorization", fmt::format("Bearer {}", token));
 getReq.header("User-Agent", "Geode-AI-Layout-Mod");
+getReq.header("Accept", "application/vnd.github+json");
 m_task.spawn(getReq.get(apiUrl), [this, apiUrl, token, newCode](web::WebResponse res) {
 if (!res.ok()) {
-m_status->setString("Failed to fetch file SHA.");
+m_status->setString(fmt::format("GitHub read failed: HTTP {}", res.code()).c_str());
 return;
 }
-auto sha = res.json().unwrap()["sha"].asString().unwrapOr("");
+auto jsonRes = res.json();
+if (!jsonRes) {
+m_status->setString("GitHub returned invalid JSON.");
+return;
+}
+auto shaRes = jsonRes.unwrap()["sha"].asString();
+if (!shaRes || shaRes.unwrap().empty()) {
+m_status->setString("GitHub response did not contain a file SHA.");
+return;
+}
+auto sha = shaRes.unwrap();
 std::string encoded = geode::utils::base64::encode(newCode);
 matjson::Value putBody = matjson::makeObject({
 {"message", "Admin in-game live code update"},
@@ -403,11 +414,13 @@ matjson::Value putBody = matjson::makeObject({
 auto putReq = web::WebRequest();
 putReq.header("Authorization", fmt::format("Bearer {}", token));
 putReq.header("User-Agent", "Geode-AI-Layout-Mod");
+putReq.header("Accept", "application/vnd.github+json");
 putReq.header("Content-Type", "application/json");
 putReq.bodyJSON(putBody);
 m_status->setString("Pushing commit to GitHub...");
 m_task.spawn(putReq.put(apiUrl), [this](web::WebResponse putRes) {
-m_status->setString(putRes.ok() ? "Pushed! GitHub Actions compiling..." : "Commit failed!");
+m_status->setString(putRes.ok() ? "Pushed! GitHub Actions compiling..." :
+fmt::format("GitHub commit failed: HTTP {}", putRes.code()).c_str());
 });
 });
 }
